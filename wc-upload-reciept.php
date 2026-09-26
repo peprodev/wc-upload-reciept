@@ -9,8 +9,8 @@ Developer: amirhp.com
 Developer URI: https://amirhp.com
 Author URI: https://pepro.dev/
 Plugin URI: https://pepro.dev/receipt-upload
-Version: 2.9.0
-Stable tag: 2.9.0
+Version: 2.10.0
+Stable tag: 2.10.0
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 5.6
@@ -33,7 +33,7 @@ defined("ABSPATH") or die("<h2>Unauthorized Access!</h2><hr><small>PeproDev WooC
 if (!class_exists("peproDev_UploadReceiptWC")) {
   class peproDev_UploadReceiptWC {
     public $td = "receipt-upload";
-    public $version = "2.9.0";
+    public $version = "2.10.0";
     public $db_slug = "wcuploadrcp";
     public $url;
     public $title;
@@ -48,7 +48,6 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
     private $status_receipt_approved;
     private $html_before;
     private $html_after;
-    private $use_secure_link;
     private $defaultImg;
     public function __construct() {
       $this->plugin_dir                       = plugin_dir_path(__FILE__);
@@ -64,7 +63,6 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       $this->status_receipt_approved          = get_option("peprobacsru_status_on_receipt_approved", "none");
       $this->html_before                      = get_option("peprobacsru_html_before_form", "");
       $this->html_after                       = get_option("peprobacsru_html_after_form", "");
-      $this->use_secure_link                  = "yes" === (string) get_option("peprobacsru_use_secure_link", "no");
       $this->defaultImg                       = "{$this->assets_url}backend/images/NoImageLarge.png";
       define("PEPRODEV_RECEIPT_UPLOAD_EMAIL_PATH", plugin_dir_path(__FILE__));
       add_action("init", array($this, "init_plugin"));
@@ -119,26 +117,11 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       add_action("wp_ajax_upload-payment-receipt", array($this, "handel_ajax_req"));
       add_action("wp_ajax_nopriv_upload-payment-receipt", array($this, "handel_ajax_req"));
 
-      if (isset($_GET["secure_preview"]) && !empty($_GET["secure_preview"])) {
-        $secureWallet = $_GET["secure_preview"];
-        $secureWallet = explode(",", $secureWallet);
-        $mid = sqrt($secureWallet[2]);
-        $uid = $secureWallet[0] / $mid;
-        $oid = $secureWallet[1] / $secureWallet[2];
-        $_image_src = wp_get_attachment_image_src($mid, "thumbnail");
-        $order = wc_get_order($oid);
-        $error = false;
-        if (!$order) $error = 1;
-        if (!$_image_src) $error = 2;
-        if ($uid != get_current_user_id()) $error = 3;
-        if ($uid != $order->get_customer_id()) $error = 4;
-        if ($error !== false) die("<h2>Unauthorized Access! (0x001$error)</h2><hr><small>PeproDev WooCommerce Receipt Uploader :: Developed by Pepro Dev. Group (<a href='https://pepro.dev/'>https://pepro.dev/</a>)</small>");
-        $_image_src = $_image_src ? $_image_src[0] : $this->defaultImg;
-        header("Content-type: image/jpeg");
-        $data = file_get_contents($this->attachment_url_to_path($_image_src));
-        echo $data;
-        exit;
-      }
+      add_filter("wp_get_attachment_url", array($this, "filter_receipt_attachment_url"), 99, 2);
+      add_filter("image_downsize", array($this, "filter_receipt_image_downsize"), 99, 3);
+      add_filter("wp_calculate_image_srcset", array($this, "filter_receipt_image_srcset"), 99, 5);
+      add_action("template_redirect", array($this, "block_receipt_attachment_page"));
+      $this->maybe_serve_receipt();
     }
     public function add_column_upload_receipt($columns) {
       $columns['upload_receipt'] = __("Attached Order", $this->td);
@@ -207,13 +190,6 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       $status[] = "receipt-approval";
       $status[] = "receipt-rejected";
       return $status;
-    }
-    public function attachment_url_to_path($url) {
-      $parsed_url = parse_url($url);
-      if (empty($parsed_url['path'])) return false;
-      $file = ABSPATH . ltrim($parsed_url['path'], '/');
-      if (file_exists($file)) return $file;
-      return false;
     }
     public function trigger_receipt_uploaded_notification($order_id) {
       global $woocommerce;
@@ -431,20 +407,98 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       return $htmloutput;
     }
     public function generate_secure_preview_src($id = 0, $order = null, $email = false) {
-      $url = $this->defaultImg;
-      if ($email || false == $this->use_secure_link) {
-        if (!empty($id)) {
-          $url = wp_get_attachment_image_src($id, 'thumbnail');
-          $url = $url ? $url[0] : "";
+      if (empty($id) || !$order || !is_a($order, "WC_Order")) return $this->defaultImg;
+      return $this->get_receipt_url($id, $order->get_id(), "thumbnail");
+    }
+    public function get_receipt_token($attachment_id, $order_id) {
+      return substr(hash_hmac("sha256", "receipt|" . absint($attachment_id) . "|" . absint($order_id), wp_salt("auth")), 0, 32);
+    }
+    public function get_receipt_url($attachment_id, $order_id, $size = "thumbnail") {
+      return add_query_arg(array(
+        "pepro_receipt" => absint($attachment_id),
+        "receipt_order" => absint($order_id),
+        "receipt_size"  => "full" === $size ? "full" : "thumbnail",
+        "receipt_token" => $this->get_receipt_token($attachment_id, $order_id),
+      ), home_url("/"));
+    }
+    public function current_user_can_manage_receipts() {
+      return current_user_can("manage_woocommerce") || current_user_can("edit_shop_orders");
+    }
+    public function attachment_belongs_to_order($attachment_id, $order) {
+      $attachment_id = absint($attachment_id);
+      if (!$attachment_id || !$order) return false;
+      if ((int) get_post_meta($attachment_id, "_attached_order", true) === (int) $order->get_id()) return true;
+      $current = $order->get_meta("receipt_uploaded_attachment_id", true);
+      if (!$current) $current = $order->get_meta("receipt_uplaoded_attachment_id", true);
+      return (int) $current === $attachment_id;
+    }
+    public function maybe_serve_receipt() {
+      if (empty($_GET["pepro_receipt"])) return;
+      $attachment_id = absint($_GET["pepro_receipt"]);
+      $order_id      = isset($_GET["receipt_order"]) ? absint($_GET["receipt_order"]) : 0;
+      $token         = isset($_GET["receipt_token"]) ? sanitize_text_field(wp_unslash($_GET["receipt_token"])) : "";
+      $size          = isset($_GET["receipt_size"]) && "full" === $_GET["receipt_size"] ? "full" : "thumbnail";
+      $order         = $order_id ? wc_get_order($order_id) : false;
+      if (!$attachment_id || !$order || !hash_equals($this->get_receipt_token($attachment_id, $order_id), $token) || !$this->attachment_belongs_to_order($attachment_id, $order)) {
+        wp_die(esc_html__("Unauthorized Access!", $this->td), 403);
+      }
+      $file = get_attached_file($attachment_id);
+      if ("thumbnail" === $size) {
+        $thumb = image_get_intermediate_size($attachment_id, "thumbnail");
+        if ($thumb && !empty($thumb["path"])) {
+          $uploads = wp_get_upload_dir();
+          $file = path_join($uploads["basedir"], $thumb["path"]);
+        } elseif (!wp_attachment_is_image($attachment_id)) {
+          wp_safe_redirect($this->defaultImg);
+          exit;
         }
-        return $url;
       }
-      if ($order && $order !== false && method_exists($order, "get_customer_id")) {
-        $uid = $order->get_customer_id();
-        if (!$uid || $uid < 1) $uid = 1;
-        $secureWallet = ($uid * $id) . "," . ($order->get_id() * ($id * $id)) . "," . ($id * $id);
-        return home_url("?secure_preview=$secureWallet");
+      $filetype = wp_check_filetype((string) $file);
+      if (!$file || !file_exists($file) || !in_array($filetype["type"], $this->get_safe_mimes(), true)) {
+        wp_die(esc_html__("File not found!", $this->td), 404);
       }
+      require_once ABSPATH . "wp-admin/includes/class-wp-filesystem-base.php";
+      require_once ABSPATH . "wp-admin/includes/class-wp-filesystem-direct.php";
+      $filesystem = new WP_Filesystem_Direct(null);
+      $content    = $filesystem->get_contents($file);
+      if (false === $content) wp_die(esc_html__("File not found!", $this->td), 404);
+      nocache_headers();
+      header("Content-Type: " . $filetype["type"]);
+      header("Content-Length: " . strlen($content));
+      header("Content-Disposition: inline; filename=\"" . sanitize_file_name(wp_basename($file)) . "\"");
+      header("X-Content-Type-Options: nosniff");
+      header("X-Robots-Tag: noindex, nofollow");
+      echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file output.
+      exit;
+    }
+    public function get_receipt_order_id($attachment_id) {
+      return (int) get_post_meta($attachment_id, "_attached_order", true);
+    }
+    public function filter_receipt_attachment_url($url, $attachment_id) {
+      $order_id = $this->get_receipt_order_id($attachment_id);
+      if (!$order_id) return $url;
+      return $this->current_user_can_manage_receipts() ? $this->get_receipt_url($attachment_id, $order_id, "full") : $this->defaultImg;
+    }
+    public function filter_receipt_image_downsize($downsize, $attachment_id, $size) {
+      $order_id = $this->get_receipt_order_id($attachment_id);
+      if (!$order_id) return $downsize;
+      if (!$this->current_user_can_manage_receipts()) return array($this->defaultImg, 150, 150, false);
+      $meta  = wp_get_attachment_metadata($attachment_id);
+      $thumb = "full" !== $size ? image_get_intermediate_size($attachment_id, $size) : false;
+      if ($thumb) return array($this->get_receipt_url($attachment_id, $order_id, "thumbnail"), $thumb["width"], $thumb["height"], true);
+      $width  = !empty($meta["width"]) ? $meta["width"] : 150;
+      $height = !empty($meta["height"]) ? $meta["height"] : 150;
+      return array($this->get_receipt_url($attachment_id, $order_id, "full"), $width, $height, false);
+    }
+    public function filter_receipt_image_srcset($sources, $size_array, $image_src, $image_meta, $attachment_id) {
+      return $this->get_receipt_order_id($attachment_id) ? false : $sources;
+    }
+    public function block_receipt_attachment_page() {
+      if (!is_attachment() || !$this->get_receipt_order_id(get_queried_object_id()) || $this->current_user_can_manage_receipts()) return;
+      global $wp_query;
+      $wp_query->set_404();
+      status_header(404);
+      nocache_headers();
     }
     public function admin_menu() {
       add_submenu_page("woocommerce", $this->title, __("Upload Receipt", $this->td), "manage_options", $this->url);
@@ -562,14 +616,6 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
               'lang' => 'en_US',
               'type' => 'url',
             ),
-          ),
-          array(
-            'type'     => "checkbox",
-            'id'       => "peprobacsru_use_secure_link",
-            'title'    => __("Use Secure Link", $this->td),
-            'desc'     => __("Output uploaded receipt by a secure link (not in emails)", $this->td),
-            'desc_tip' => false,
-            'default'  => "no",
           ),
           array(
             'type' => 'sectionend',
@@ -1112,8 +1158,14 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
           $real_mime = !empty($filetype['type']) ? $filetype['type'] : "";
           if ($real_mime && is_uploaded_file($tmp_name) && $this->_allowed_file_types($real_mime) && $_FILES['file']['size'] <= $this->_allowed_file_size() * 1024 * 1024) {
             $postOrder = $order->get_id();
+            $_FILES['file']['name'] = sprintf("receipt-%d-%s.%s", $postOrder, wp_generate_password(24, false, false), !empty($filetype['ext']) ? $filetype['ext'] : "jpg");
+            $post_data = array(
+              "post_status" => "private",
+              // translators: %s: order number
+              "post_title"  => sprintf(__("Receipt for order #%s", $this->td), $order->get_order_number()),
+            );
             add_filter("upload_dir", array($this, "change_receipt_upload_dir"));
-            $attachment_id = media_handle_upload('file', $postOrder, array(), array("test_form" => false, "mimes" => $mimes));
+            $attachment_id = media_handle_upload('file', OrderUtil::custom_orders_table_usage_is_enabled() ? 0 : $postOrder, $post_data, array("test_form" => false, "mimes" => $mimes));
             remove_filter("upload_dir", array($this, "change_receipt_upload_dir"));
             $datetime = current_time("Y-m-d H:i:s");
             if (!is_wp_error($attachment_id) && is_numeric($attachment_id)) {
@@ -1126,8 +1178,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
                 $order->set_status($this->status_receipt_awaiting_approval, "<strong>Order Status Changed by PeproDev Upload Receipt</strong><br>");
               }
               update_post_meta($attachment_id, "_attached_order", $postOrder);
-              $url = wp_get_attachment_image_url($attachment_id, [50, 50]);
-              $order->add_order_note("<strong>{$this->title}</strong><br>" . sprintf(__("Customer uploaded payment receipt image. %s", $this->td), "<br><a target='_blank' href='" . wp_get_attachment_url($attachment_id) . "'><img src=\"$url\" style='height: 50px; min-width: 50px; border-radius: 4px; border: 1px solid #eee;' /></a>"));
+              $order->add_order_note("<strong>{$this->title}</strong><br>" . sprintf(__("Customer uploaded payment receipt image. %s", $this->td), "<br><a target='_blank' href='" . esc_url($this->get_receipt_url($attachment_id, $postOrder, "full")) . "'><img src='" . esc_url($this->get_receipt_url($attachment_id, $postOrder, "thumbnail")) . "' style='height: 50px; min-width: 50px; border-radius: 4px; border: 1px solid #eee;' /></a>"));
               $order->save();
               do_action("woocommerce_receipt_uploaded_notification", $postOrder);
               do_action("peprodev_uploadreceipt_customer_uploaded_receipt", $postOrder, $attachment_id);
@@ -1162,19 +1213,36 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       }
     }
     public function change_receipt_upload_dir($param) {
-      $param['subdir'] = $this->folder_name;
-      $param['url'] = $param['baseurl'] . "/" . $this->folder_name;
-      $param['path'] = $param['basedir'] . "/" . $this->folder_name;
-      if (!file_exists($param['path'] . "/.htaccess")) {
-        $file = fopen($param['path'] . "/.htaccess", "w");
-        if ($file) {
-          fwrite($file, "# Created by PeproDev WooCommerce Receipt Uploader v.{$this->version}\n\nOptions All -Indexes\n<Files .htaccess>\n Order allow,deny\n Deny from all\n</Files>");
-          fclose($file);
-        }
-      }
+      $param['subdir'] = "/" . $this->folder_name;
+      $param['url']    = $param['baseurl'] . "/" . $this->folder_name;
+      $param['path']   = $param['basedir'] . "/" . $this->folder_name;
+      $this->protect_receipt_dir($param['path']);
       return $param;
     }
+    public function protect_receipt_dir($path = "") {
+      if (empty($path)) {
+        $uploads = wp_get_upload_dir();
+        $path    = $uploads['basedir'] . "/" . $this->folder_name;
+      }
+      if (!wp_mkdir_p($path)) return false;
+      require_once ABSPATH . "wp-admin/includes/class-wp-filesystem-base.php";
+      require_once ABSPATH . "wp-admin/includes/class-wp-filesystem-direct.php";
+      $filesystem = new WP_Filesystem_Direct(null);
+      $htaccess   = trailingslashit($path) . ".htaccess";
+      $marker     = "peprodev-receipt-protect-v2";
+      if (!$filesystem->exists($htaccess) || false === strpos((string) $filesystem->get_contents($htaccess), $marker)) {
+        $filesystem->put_contents($htaccess, "# PeproDev Receipt Uploader ({$marker})\n<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n", 0644);
+      }
+      if (!$filesystem->exists(trailingslashit($path) . "index.php")) {
+        $filesystem->put_contents(trailingslashit($path) . "index.php", "<?php\n// Silence is golden.\n", 0644);
+      }
+      return true;
+    }
     public function admin_init($hook) {
+      if (get_option("peprobacsru_version") !== $this->version) {
+        $this->protect_receipt_dir();
+        update_option("peprobacsru_version", $this->version);
+      }
       if (!$this->_wc_activated()) {
         add_action(
           'admin_notices',

@@ -2,8 +2,8 @@
 Contributors: peprodev, amirhpcom, blackswanlab
 Donate link: https://pepro.dev/donate
 Tags: WooCommerce, Upload Receipt, eCommerce solution
-Version: 2.9.0
-Stable tag: 2.9.0
+Version: 2.10.0
+Stable tag: 2.10.0
 Requires PHP: 5.6
 Tested up to: 6.7
 WC tested up to: 9.7
@@ -100,6 +100,14 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - HPOS Full Compatibility
 
 == Changelog ==
+
+= v2.10.0 (2026-09-26) =
+- Security: receipt previews are now served by signed, unforgeable links that are checked against the order the receipt belongs to, reported by Shivamani Vastrala
+- Security: receipt folder is now protected against direct access (deny rules and index file), created on upgrade and on every upload
+- Security: new receipts get random file names and are stored as private attachments
+- Security: receipt attachment URLs, image sources and attachment pages are hidden from users who cannot manage orders
+- Removed: the old secure_preview link and the Use Secure Link option, receipts are always served securely now
+- Fixed: .htaccess was not created on the first upload
 
 = v2.9.0 (2026-09-26) =
 - Security: receipt upload now verifies order ownership (customer account or order key) instead of trusting a public nonce, reported by Lyris Vale
