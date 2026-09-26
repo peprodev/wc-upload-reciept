@@ -1,0 +1,606 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PeproDev Receipt Uploader for WooCommerce\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pepro-bacs-receipt-upload-for-woocommerce\n"
+"POT-Creation-Date: 2026-09-26T04:33:28+00:00\n"
+"PO-Revision-Date: 2024-02-05 01:55+0330\n"
+"Last-Translator: AmirhpCom <its@amirhp.com>\n"
+"Language-Team: AmirhpCom <its@amirhp.com>\n"
+"Language: fa_IR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n==0 || n==1);\n"
+"X-Generator: Poedit 2.2\n"
+
+#. Plugin Name of the plugin
+#: wc-upload-reciept.php wc-upload-reciept.php:465 wc-upload-reciept.php:1008
+msgid "PeproDev Receipt Uploader for WooCommerce"
+msgstr "آپلود رسید پرداخت ووکامرس پپرو"
+
+#. Plugin URI of the plugin
+#: wc-upload-reciept.php
+msgid "https://pepro.dev/receipt-upload"
+msgstr "https://pepro.dev/wc-bacs-receipt-upload"
+
+#. Description of the plugin
+#: wc-upload-reciept.php
+msgid ""
+"Upload Receipt for Any Payment method in WooCommerce. Customers will Upload "
+"the receipt (image/pdf) and Shop Managers will approve/reject it manually"
+msgstr ""
+"آپلود رسید سفارشات ووکامرسی برای درگاه های پرداخت دلخواه. کاربران میتوانند "
+"رسید پرداخت را آپلود کرده و مدیر فروشگاه وضعیت رسید (تایید/رد) را مشخص کند"
+
+#. Author of the plugin
+#: wc-upload-reciept.php
+msgid "Pepro Dev. Group"
+msgstr "تیم توسعه پپرو"
+
+#. Author URI of the plugin
+#: wc-upload-reciept.php
+msgid "https://pepro.dev/"
+msgstr "https://pepro.dev/"
+
+#: include/class-wc-email-admin-approved.php:14
+msgid "Approved Receipt to Admin"
+msgstr "ایمیل رسید تایید شده به مدیر"
+
+#: include/class-wc-email-admin-approved.php:15
+msgid "An email sent to the Admin when a receipt is approved."
+msgstr "یک ایمیل وقتی رسید تایید شود به مدیر ارسال میشود."
+
+#: include/class-wc-email-admin-approved.php:21
+#: include/class-wc-email-customer-approved.php:21 wc-upload-reciept.php:815
+msgid "Receipt Approved"
+msgstr "رسید پرداخت تایید شد"
+
+#. translators: %s: site title placeholder
+#: include/class-wc-email-admin-approved.php:25
+#, php-format
+msgctxt "receipt-approved-admin-subject"
+msgid "[%s] Receipt Approved"
+msgstr "[%s] رسید پرداخت تایید شد"
+
+#: include/class-wc-email-admin-rejected.php:14
+msgid "Rejected Receipt to Admin"
+msgstr "ایمیل رسید رد شده به مدیر"
+
+#: include/class-wc-email-admin-rejected.php:15
+msgid "An email sent to the Admin when a receipt is rejected."
+msgstr "یک ایمیل وقتی رسید رد شود به مدیر ارسال میشود."
+
+#: include/class-wc-email-admin-rejected.php:21
+#: include/class-wc-email-customer-rejected.php:21 wc-upload-reciept.php:817
+msgid "Receipt Rejected"
+msgstr "رسید پرداخت رد شد"
+
+#. translators: %s: site title placeholder
+#: include/class-wc-email-admin-rejected.php:25
+#, php-format
+msgctxt "receipt-rejected-admin-subject"
+msgid "[%s] Receipt Rejected"
+msgstr "[%s] رسید پرداخت رد شد"
+
+#: include/class-wc-email-admin-uploaded.php:14
+msgid "Uploaded Receipt to Admin"
+msgstr "ایمیل رسید آپلود شده به مدیر"
+
+#: include/class-wc-email-admin-uploaded.php:15
+msgid "An email sent to the Admin when a receipt is uploaded."
+msgstr "یک ایمیل وقتی رسید آپلود شود به مدیر ارسال میشود."
+
+#: include/class-wc-email-admin-uploaded.php:21
+#: include/class-wc-email-customer-uploaded.php:21
+msgid "Receipt Uploaded"
+msgstr "رسید پرداخت آپلود شد"
+
+#. translators: %s: site title placeholder
+#: include/class-wc-email-admin-uploaded.php:25
+#, php-format
+msgctxt "receipt-uploaded-admin-subject"
+msgid "[%s] Receipt Uploaded"
+msgstr "[%s] رسید پرداخت آپلود شد"
+
+#: include/class-wc-email-customer-approved.php:14
+msgid "Approved Receipt to Customer"
+msgstr "ایمیل رسید تایید شده به مشتری"
+
+#: include/class-wc-email-customer-approved.php:15
+msgid "An email sent to the customer when a receipt is approved."
+msgstr "یک ایمیل وقتی رسید تایید شود به مشتری ارسال میشود."
+
+#. translators: %s: site title placeholder
+#: include/class-wc-email-customer-approved.php:25
+#, php-format
+msgctxt "receipt-approved-customer-subject"
+msgid "[%s] Receipt Approved"
+msgstr "[%s] رسید پرداخت تایید شد"
+
+#: include/class-wc-email-customer-rejected.php:14
+msgid "Rejected Receipt to Customer"
+msgstr "ایمیل رسید رد شده به مشتری"
+
+#: include/class-wc-email-customer-rejected.php:15
+msgid "An email sent to the customer when a receipt is rejected."
+msgstr "یک ایمیل وقتی رسید رد شود به مشتری ارسال میشود."
+
+#. translators: %s: site title placeholder
+#: include/class-wc-email-customer-rejected.php:25
+#, php-format
+msgctxt "receipt-rejected-customer-subject"
+msgid "[%s] Receipt Rejected"
+msgstr "[%s] رسید پرداخت رد شد"
+
+#: include/class-wc-email-customer-uploaded.php:14
+msgid "Uploaded Receipt to Customer"
+msgstr "ایمیل رسید آپلود شده به مشتری"
+
+#: include/class-wc-email-customer-uploaded.php:15
+msgid "An email sent to the customer when a receipt is uploaded."
+msgstr "یک ایمیل وقتی رسید آپلود شود به مشتری ارسال میشود."
+
+#. translators: %s: site title placeholder
+#: include/class-wc-email-customer-uploaded.php:25
+#, php-format
+msgctxt "receipt-uploaded-customer-subject"
+msgid "[%s] Receipt Uploaded"
+msgstr "[%s] رسید پرداخت آپلود شد"
+
+#: include/class-wc-email-receipt-base.php:56
+msgid "Recipient(s)"
+msgstr "گیرنده"
+
+#. translators: %s: WP admin email
+#: include/class-wc-email-receipt-base.php:59
+#, php-format
+msgid "Enter recipients (comma separated) for this email. Defaults to %s."
+msgstr "گیرندگان ایمیل را وارد کنید (جداسازی با کاما). به طور پیش فرض %s."
+
+#. translators: %s: order number
+#: templates/admin-approved-receipt-template-plain.php:17
+#: templates/admin-approved-receipt-template.php:15
+#: templates/customer-approved-receipt-template-plain.php:17
+#: templates/customer-approved-receipt-template.php:15
+#, php-format
+msgid "The order #%s uploaded receipt has been approved."
+msgstr "رسید آپلودشده سفارش #%s تایید شد."
+
+#. translators: %s: order number
+#: templates/admin-rejected-receipt-template-plain.php:17
+#: templates/admin-rejected-receipt-template.php:15
+#: templates/customer-rejected-receipt-template-plain.php:17
+#: templates/customer-rejected-receipt-template.php:15
+#, php-format
+msgid "The order #%s uploaded receipt has been rejected."
+msgstr "رسید آپلودشده سفارش #%s رد شد."
+
+#. translators: %s: order number
+#: templates/admin-uploaded-receipt-template-plain.php:17
+#: templates/admin-uploaded-receipt-template.php:15
+#: templates/customer-uploaded-receipt-template-plain.php:17
+#: templates/customer-uploaded-receipt-template.php:15
+#, php-format
+msgid "The order #%s receipt has been uploaded."
+msgstr "رسید سفارش #%s آپلود شد."
+
+#: wc-upload-reciept.php:114
+msgid "Attached Order"
+msgstr "سفارش مرتبط"
+
+#: wc-upload-reciept.php:124
+msgid "Filter Receipts uploaded to this Order"
+msgstr "فیلتر رسید های آپلود شده برای این سفارش"
+
+#: wc-upload-reciept.php:132
+msgid "Filter Receipts"
+msgstr "فیلتر رسید ها"
+
+#: wc-upload-reciept.php:151
+msgid "Support"
+msgstr "پشتیبانی این محصول"
+
+#: wc-upload-reciept.php:157
+msgid "Setting"
+msgstr "تنظیمات"
+
+#: wc-upload-reciept.php:158
+msgid "WC Emails"
+msgstr "ایمیل ووکامرس"
+
+#: wc-upload-reciept.php:209 wc-upload-reciept.php:282
+msgid "Receipt"
+msgstr "رسید"
+
+#: wc-upload-reciept.php:211
+msgid "View Order Details"
+msgstr "مشاهده اطلاعات سفارش"
+
+#: wc-upload-reciept.php:214 wc-upload-reciept.php:303
+msgid "Date Uploaded: "
+msgstr "تاریخ آپلود: "
+
+#: wc-upload-reciept.php:217 wc-upload-reciept.php:312
+msgid "Admin Note: "
+msgstr "یادداشت مدیر: "
+
+#. translators: ## is file size in MB
+#: wc-upload-reciept.php:262
+msgctxt "js-translate"
+msgid "Error! File size should be less than ## MB"
+msgstr "خطا! حجم فایل باید کمتر از ## مگابایت باشد"
+
+#: wc-upload-reciept.php:263
+msgctxt "js-translate"
+msgid "Please wait ..."
+msgstr "لطفاً منتظر بمانید ..."
+
+#. translators: ## is upload progress percentage
+#: wc-upload-reciept.php:265
+msgctxt "js-translate"
+msgid "Please wait, Uploading ## % ..."
+msgstr "لطفاً منتظر بمانید، درحال آپلود فایل ##% ..."
+
+#: wc-upload-reciept.php:266
+msgctxt "js-translate"
+msgid "Uploading Done Successfully"
+msgstr "رسید پرداخت با موفقیت آپلود شد"
+
+#: wc-upload-reciept.php:267
+msgctxt "js-translate"
+msgid "Error! You should choose a file first."
+msgstr "خطا! شما باید ابتدا یک فایل رسید را انتخاب کنید."
+
+#: wc-upload-reciept.php:269
+msgctxt "js-translate"
+msgid "Unknown Server Error Occured! Try again."
+msgstr "خطای ناشناخته از سمت سرور رخ داد! مجددا تلاش کنید."
+
+#: wc-upload-reciept.php:275
+msgid "Upload receipt"
+msgstr "آپلود رسید پرداختی"
+
+#: wc-upload-reciept.php:280
+msgid "Current receipt: "
+msgstr "رسید پرداختی فعلی: "
+
+#: wc-upload-reciept.php:288
+msgid "Upload Receipt: "
+msgstr "آپلود رسید پرداختی: "
+
+#: wc-upload-reciept.php:294 wc-upload-reciept.php:420
+#: wc-upload-reciept.php:444 wc-upload-reciept.php:675
+msgid "Upload Receipt"
+msgstr "آپلود رسید پرداخت"
+
+#: wc-upload-reciept.php:357 wc-upload-reciept.php:909
+#: wc-upload-reciept.php:913
+msgid "Unauthorized Access!"
+msgstr "شما دسترسی لازم را ندارید !"
+
+#: wc-upload-reciept.php:372 wc-upload-reciept.php:375
+msgid "File not found!"
+msgstr "فایل پیدا نشد!"
+
+#: wc-upload-reciept.php:456
+msgid "Disabled (do nothing)"
+msgstr "غیرفعال (کاری انجام نده)"
+
+#: wc-upload-reciept.php:468
+msgid "Payment methods"
+msgstr "درگاه های پرداخت"
+
+#: wc-upload-reciept.php:469
+msgid "Select Payment methods you wish to activate receipt uploading feature"
+msgstr "درگاه های پرداختی که میخواهید قابلیت آپلود رسید داشته باشند"
+
+#: wc-upload-reciept.php:482
+msgid "Show on Statuses"
+msgstr "نمایش فرم آپلود در وضعیت"
+
+#: wc-upload-reciept.php:483
+msgid "Select Statues you wish to show Upload Receipt form"
+msgstr "مشخص کنید فرم آپلود رسید در چه وضعیت هایی نمایش داده شود"
+
+#: wc-upload-reciept.php:490
+msgid "Allowed File MIME-Types"
+msgstr "نوع فایل های مجاز"
+
+#: wc-upload-reciept.php:491
+msgid ""
+"Enter file MIME-Types per Each Line, e.g. add application/pdf to support "
+"uploading PDF files."
+msgstr ""
+"در هر خط یک نوع MIME وارد کنید؛ برای نمونه برای پشتیبانی از PDF، مقدار "
+"application/pdf را اضافه کنید."
+
+#: wc-upload-reciept.php:492
+msgid "Learn more"
+msgstr "بیشتر بخوانید"
+
+#: wc-upload-reciept.php:499
+msgid "Maximum file size (MB)"
+msgstr "حداکثر حجم آپلود (مگابایت)"
+
+#: wc-upload-reciept.php:500
+msgid "Maximum allowed uploading size in Megabytes (MB)"
+msgstr "حداکثر حجم فایل برای آپلود (مگابایت/MB)"
+
+#: wc-upload-reciept.php:507
+msgid "Redirect After Upload"
+msgstr "ریدایرکت بعد آپلود"
+
+#: wc-upload-reciept.php:508
+msgid "Redirect to given URL after Successful Upload, leave empty to disable"
+msgstr ""
+"آدرسی که میخواهید بعد آپلود کاربر هدایت شود را وارد کنید، برای غیرفعالسازی "
+"خالی رها کنید"
+
+#: wc-upload-reciept.php:516
+msgid "Auto-Change Order Status"
+msgstr "تغییر خودکار وضعیت سفارش"
+
+#: wc-upload-reciept.php:521
+msgid "When Order Placed"
+msgstr "زمانی که سفارش ثبت شد"
+
+#: wc-upload-reciept.php:522
+msgid ""
+"Auto-Change Order Status After Order Placed (this will overwrite default "
+"WooCommerce behavior)"
+msgstr ""
+"تغییر خودکار وضعیت سفارش پس از ثبت آن (این مورد وضعیت پیشفرض سفارشات ثبتی "
+"ووکامرس را تغییر میدهد)"
+
+#: wc-upload-reciept.php:529
+msgid "On Awaiting Receipt Upload"
+msgstr "در انتظار آپلود رسید پرداخت"
+
+#: wc-upload-reciept.php:530
+msgid "Change Order Status when Order Awaits for Receipt Upload by Customer"
+msgstr "تغییر وضعیت سفارش زمانی که منتظر آپلود رسید از سمت مشتری است"
+
+#: wc-upload-reciept.php:537
+msgid "On Awaiting Receipt Approval"
+msgstr "درحال بررسی رسید پرداخت"
+
+#: wc-upload-reciept.php:538
+msgid ""
+"Change Order Status when Receipt is Uploaded and Pending Approval by Admin"
+msgstr ""
+"تغییر وضعیت سفارش زمانی که رسید آپلود شده و درحال بررسی از سمت مدیر است"
+
+#: wc-upload-reciept.php:545
+msgid "On Receipt Rejected"
+msgstr "رد رسید پرداخت"
+
+#: wc-upload-reciept.php:546
+msgid "Change Order Status When Admin Rejected Receipt and Did not Approve it"
+msgstr "تغییر وضعیت سفارش زمانی که رسید از سمت مدیر رد شد"
+
+#: wc-upload-reciept.php:553
+msgid "On Receipt Approved"
+msgstr "تایید رسید پرداخت"
+
+#: wc-upload-reciept.php:554
+msgid "Change Order Status When Admin Approved Receipt"
+msgstr "تغییر وضعیت سفارش زمانی که رسید از سمت مدیر تایید شد"
+
+#: wc-upload-reciept.php:561
+msgid "Content Before Form (HTML)"
+msgstr "متن قبل فرم آپلود"
+
+#: wc-upload-reciept.php:562
+msgid "Enter content to be shown Before Form (Accepts HTML and Shortcodes)"
+msgstr "متن خود را وارد کنید، HTML و شورتکد های وردپرس قابل استفاده هستند"
+
+#: wc-upload-reciept.php:570
+msgid "Content After Form (HTML)"
+msgstr "متن بعد فرم آپلود"
+
+#: wc-upload-reciept.php:571
+msgid "Enter content to be shown After Form (Accepts HTML and Shortcodes)"
+msgstr "متن خود را وارد کنید، HTML و شورتکد های وردپرس قابل استفاده هستند"
+
+#: wc-upload-reciept.php:580
+msgid "Miscellaneous"
+msgstr "متفرقه"
+
+#: wc-upload-reciept.php:581
+msgid "Shortcodes"
+msgstr "شورتکد ها"
+
+#: wc-upload-reciept.php:583
+msgid "Show Receipt Preview for Order ID #15"
+msgstr "نمایش رسید آپلود شده برای سفارش شناسه #15"
+
+#: wc-upload-reciept.php:584
+msgid "Show Upload Receipt Form for Order ID #15"
+msgstr "نمایش فرم آپلود رسید برای سفارش شناسه #15"
+
+#: wc-upload-reciept.php:587
+msgid "Notification"
+msgstr "اطلاع رسانی"
+
+#. translators: 1: WooCommerce emails settings link, 2: customizing guide link
+#: wc-upload-reciept.php:590
+#, php-format
+msgid ""
+"You can manage receipt emails %1$s, if you need to customize emails see "
+"%2$s."
+msgstr ""
+"ایمیل‌های رسید را می‌توانید %1$s مدیریت کنید. برای شخصی‌سازی ایمیل‌ها %2$s "
+"را ببینید."
+
+#: wc-upload-reciept.php:591
+msgctxt "link"
+msgid "here"
+msgstr "اینجا"
+
+#: wc-upload-reciept.php:592
+msgctxt "link"
+msgid "this guide"
+msgstr "آموزش"
+
+#: wc-upload-reciept.php:610 wc-upload-reciept.php:614
+msgid "Payment Receipt"
+msgstr "رسید پرداخت"
+
+#: wc-upload-reciept.php:634 wc-upload-reciept.php:717
+#: wc-upload-reciept.php:811 wc-upload-reciept.php:843
+msgid "Awaiting Upload"
+msgstr "منتظر آپلود رسید"
+
+#: wc-upload-reciept.php:701
+msgid "Click to change"
+msgstr "برای ویرایش کلیک کنید"
+
+#: wc-upload-reciept.php:702
+msgid "Receipt Attachment ID"
+msgstr "آیدی اتچمنت رسید پرداختی"
+
+#: wc-upload-reciept.php:705
+msgid "Open Full Receipt"
+msgstr "نمایش کامل رسید"
+
+#: wc-upload-reciept.php:707
+msgid "Uploaded at:"
+msgstr "آپلود شده در:"
+
+#: wc-upload-reciept.php:709
+msgid "Change Receipt Image"
+msgstr "تغییر عکس رسید"
+
+#: wc-upload-reciept.php:710
+msgid "Unlink Receipt Image"
+msgstr "لغو تصویر رسید"
+
+#: wc-upload-reciept.php:711
+msgid "Change Upload Date"
+msgstr "تغییر تاریخ آپلود"
+
+#: wc-upload-reciept.php:715
+msgid "Receipt Approval Status"
+msgstr "وضعیت رسید پرداختی"
+
+#: wc-upload-reciept.php:717
+msgid "Pending"
+msgstr "درحال بررسی"
+
+#: wc-upload-reciept.php:717
+msgid "Approved"
+msgstr "تایید شده"
+
+#: wc-upload-reciept.php:717
+msgid "Rejected"
+msgstr "رد شده"
+
+#: wc-upload-reciept.php:723
+msgid "Admin Note"
+msgstr "یادداشت ادمین برای کاربر"
+
+#: wc-upload-reciept.php:729
+msgid "Previously Uploaded Receipts"
+msgstr "رسیدهای آپلود شده قبلی"
+
+#: wc-upload-reciept.php:735
+msgid "View"
+msgstr "مشاهده"
+
+#: wc-upload-reciept.php:741
+msgid "Change Upload Receipt Plugin Setting"
+msgstr "تغییر تنظیمات افزونه آپلود رسید"
+
+#: wc-upload-reciept.php:769 wc-upload-reciept.php:827
+#: wc-upload-reciept.php:951
+msgid "Order Status Changed by PeproDev Upload Receipt"
+msgstr "وضعیت سفارش توسط افزونه آپلود رسید پپرو تغییر کرد"
+
+#: wc-upload-reciept.php:813
+msgid "Pending Approval"
+msgstr "در انتظار بررسی"
+
+#: wc-upload-reciept.php:819
+msgid "Unknown Status"
+msgstr "وضعیت نا مشخص"
+
+#. translators: %s: number of orders
+#: wc-upload-reciept.php:849
+#, php-format
+msgid "Awaiting Receipt Upload (%s)"
+msgid_plural "Awaiting Receipts Upload (%s)"
+msgstr[0] "منتظر آپلود رسید (%s)"
+msgstr[1] "منتظر آپلود رسید (%s)"
+
+#: wc-upload-reciept.php:852
+msgid "Awaiting Approval"
+msgstr "درحال بررسی رسید"
+
+#. translators: %s: number of orders
+#: wc-upload-reciept.php:858
+#, php-format
+msgid "Awaiting Receipt Approval (%s)"
+msgid_plural "Awaiting Receipts Approval (%s)"
+msgstr[0] "درحال بررسی رسیدها (%s)"
+msgstr[1] "درحال بررسی رسید (%s)"
+
+#: wc-upload-reciept.php:861 wc-upload-reciept.php:877
+msgctxt "pst"
+msgid "Receipt Rejected"
+msgstr "رسید رد شده"
+
+#. translators: %s: number of orders
+#: wc-upload-reciept.php:867
+#, php-format
+msgid "Receipt Rejected (%s)"
+msgid_plural "Receipt Rejected (%s)"
+msgstr[0] "رسیدهای پرداخت رد شده (%s)"
+msgstr[1] "رسید پرداخت رد شده (%s)"
+
+#: wc-upload-reciept.php:875
+msgctxt "pst"
+msgid "Awaiting Receipt Upload"
+msgstr "منتظر آپلود رسید"
+
+#: wc-upload-reciept.php:876
+msgctxt "pst"
+msgid "Awaiting Receipt Approval"
+msgstr "درحال بررسی رسید"
+
+#: wc-upload-reciept.php:916
+msgid "Uploading receipt is not allowed for this order."
+msgstr "آپلود رسید برای این سفارش مجاز نیست."
+
+#: wc-upload-reciept.php:919 wc-upload-reciept.php:943
+msgid "There was an error uploading your file."
+msgstr "متاسفیم ، در فرایند بارگیری فایل مشکلی پیش آمد."
+
+#: wc-upload-reciept.php:931
+msgid ""
+"There was an error uploading your file. Please check file type and size."
+msgstr ""
+"متاسفیم ، در فرایند بارگیری فایل مشکلی پیش آمد. لطفا نوع و اندازه فایل را چک"
+" کنید."
+
+#. translators: %s: order number
+#: wc-upload-reciept.php:937
+#, php-format
+msgid "Receipt for order #%s"
+msgstr "رسید سفارش #%s"
+
+#. translators: %s: receipt image
+#: wc-upload-reciept.php:955
+#, php-format
+msgid "Customer uploaded payment receipt image. %s"
+msgstr "مشتری تصویر رسید پرداختی را آپلود کرد. %s"
+
+#: wc-upload-reciept.php:962
+msgid "Upload completed successfully."
+msgstr "آپلود با موفقیت انجام گردید."
+
+#. translators: 1: this plugin name, 2: WooCommerce
+#: wc-upload-reciept.php:1007
+#, php-format
+msgid "%1$s needs %2$s in order to function"
+msgstr "افزونه %1$s برای کار کردن به %2$s نیاز دارد"

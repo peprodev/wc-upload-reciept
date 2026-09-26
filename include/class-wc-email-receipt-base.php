@@ -53,10 +53,10 @@ abstract class WC_peproDev_Receipt_Email extends WC_Email {
       $fields[$key] = $field;
       if ("enabled" === $key) {
         $fields["recipient"] = array(
-          "title"       => __("Recipient(s)", "receipt-upload"),
+          "title"       => __("Recipient(s)", "pepro-bacs-receipt-upload-for-woocommerce"),
           "type"        => "text",
           /* translators: %s: WP admin email */
-          "description" => sprintf(__("Enter recipients (comma separated) for this email. Defaults to %s.", "receipt-upload"), "<code>" . esc_attr(get_option("admin_email")) . "</code>"),
+          "description" => sprintf(__("Enter recipients (comma separated) for this email. Defaults to %s.", "pepro-bacs-receipt-upload-for-woocommerce"), "<code>" . esc_attr(get_option("admin_email")) . "</code>"),
           "placeholder" => "",
           "default"     => "",
           "desc_tip"    => true,

@@ -14,7 +14,7 @@ echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n";
 echo esc_html(wp_strip_all_tags($email_heading));
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n\n";
 // translators: %s: order number
-echo esc_html(sprintf(__("The order #%s uploaded receipt has been approved.", "receipt-upload"), $order->get_order_number())) . "\n\n";
+echo esc_html(sprintf(__("The order #%s uploaded receipt has been approved.", "pepro-bacs-receipt-upload-for-woocommerce"), $order->get_order_number())) . "\n\n";
 do_action("woocommerce_email_order_details", $order, $sent_to_admin, $plain_text, $email);
 echo "\n----------------------------------------\n\n";
 do_action("woocommerce_email_order_meta", $order, $sent_to_admin, $plain_text, $email);

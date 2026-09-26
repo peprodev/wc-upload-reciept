@@ -1,14 +1,14 @@
-=== PeproDev WooCommerce Receipt Uploader ===
+=== PeproDev Receipt Uploader for WooCommerce ===
 Contributors: peprodev, amirhpcom, blackswanlab
 Donate link: https://pepro.dev/donate
 Tags: WooCommerce, Upload Receipt, eCommerce solution
-Version: 2.11.0
-Stable tag: 2.11.0
-Requires PHP: 5.6
-Tested up to: 6.7
-WC tested up to: 9.7
-Requires at least: 5.0
-WC requires at least: 4.0
+Version: 2.12.0
+Stable tag: 2.12.0
+Requires PHP: 7.4
+Tested up to: 7.1
+WC tested up to: 11.1
+Requires at least: 6.0
+WC requires at least: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,16 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - HPOS Full Compatibility
 
 == Changelog ==
+
+= v2.12.0 (2026-09-26) =
+- Plugin renamed to PeproDev Receipt Uploader for WooCommerce to follow WordPress.org trademark rules
+- Text domain changed to pepro-bacs-receipt-upload-for-woocommerce so translations from translate.wordpress.org load automatically
+- Resolved all Plugin Check (PCP) errors and warnings
+- Requires WordPress 6.0+, PHP 7.4+ and WooCommerce 7.0+, declared WooCommerce as a required plugin
+- Deprecated filters pepro_upload_receipt_folder_name, pepro_upload_receipt_allowed_file_mimes and pepro_upload_receipt_max_upload_size, use the peprodev_uploadreceipt_ prefixed versions
+- Global plugin instance renamed to $GLOBALS['peprodev_uploadreceipt']
+- Plugin no longer deactivates itself when WooCommerce is missing, it shows a notice instead
+- Updated translation template and Persian translation
 
 = v2.11.0 (2026-09-26) =
 - Security: receipt form and preview shortcodes only render for the order owner, a guest with a valid order key, or shop managers
