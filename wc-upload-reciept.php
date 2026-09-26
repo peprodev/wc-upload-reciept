@@ -7,7 +7,7 @@ Author URI: https://pepro.dev/
 Developer: AmirhpCom
 Developer URI: https://amirhp.com/
 Plugin URI: https://pepro.dev/receipt-upload
-Version: 2.14.0
+Version: 2.15.0
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -26,7 +26,7 @@ if (!defined("ABSPATH")) exit;
 
 if (!class_exists("peproDev_UploadReceiptWC")) {
   class peproDev_UploadReceiptWC {
-    public $version = "2.14.0";
+    public $version = "2.15.0";
     public $db_slug = "wcuploadrcp";
     public $url;
     public $title;
@@ -199,7 +199,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
     public function render_receipt_preview($order, $is_email = false) {
       if (!$this->is_payment_method_allowed($order->get_payment_method())) return "";
       $attachment_id = $this->get_receipt_attachment_id($order);
-      $status        = $this->get_receipt_status($order);
+      $status        = $this->get_receipt_status($order) ?: "upload";
       $date_uploaded = $order->get_meta("receipt_upload_date_uploaded", true);
       $note          = $order->get_meta("receipt_upload_admin_note", true);
       $src           = $attachment_id ? $this->generate_secure_preview_src($attachment_id, $order) : $this->defaultImg;
@@ -245,7 +245,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       if (!$order || !$this->can_access_order($order, $order_key)) return "";
       if (!$this->is_payment_method_allowed($order->get_payment_method())) return "";
       $attachment_id = $this->get_receipt_attachment_id($order);
-      $status        = $this->get_receipt_status($order);
+      $status        = $this->get_receipt_status($order) ?: "upload";
       $status_text   = $this->get_status($status);
       $date_uploaded = $order->get_meta("receipt_upload_date_uploaded", true);
       $note          = $order->get_meta("receipt_upload_admin_note", true);
@@ -501,7 +501,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
         return;
       }
       $attachment_id = $this->get_receipt_attachment_id($order);
-      $status        = $this->get_receipt_status($order);
+      $status        = $this->get_receipt_status($order) ?: "upload";
       $status_text   = $this->get_status($status);
       if ($attachment_id) {
         echo "<a href='" . esc_url($this->get_receipt_url($attachment_id, $order->get_id(), "full")) . "' target='_blank'>
@@ -570,7 +570,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       wp_enqueue_media();
       wp_enqueue_script("wc-orders.js", "{$this->assets_url}backend/js/wc-orders.js", array("jquery"), $this->version, true);
       $attachment_id = $this->get_receipt_attachment_id($order);
-      $status        = $this->get_receipt_status($order);
+      $status        = $this->get_receipt_status($order) ?: "upload";
       $date_uploaded = $order->get_meta("receipt_upload_date_uploaded", true);
       $src           = $attachment_id ? $this->generate_secure_preview_src($attachment_id, $order) : $this->defaultImg;
       ?>
