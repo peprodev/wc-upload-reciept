@@ -2,8 +2,8 @@
 Contributors: peprodev, amirhpcom, blackswanlab
 Donate link: https://pepro.dev/donate
 Tags: WooCommerce, Upload Receipt, eCommerce solution
-Version: 2.12.0
-Stable tag: 2.12.0
+Version: 2.13.0
+Stable tag: 2.13.0
 Requires PHP: 7.4
 Tested up to: 7.1
 WC tested up to: 11.1
@@ -100,6 +100,15 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - HPOS Full Compatibility
 
 == Changelog ==
+
+= v2.13.0 (2026-09-26) =
+- New: dedicated settings tab under WooCommerce > Settings > Receipt Upload with General, Order Status Automation, Upload Form and Help & Tools sections
+- New: allowed file types picker (JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC, PDF) instead of typing MIME types, old values are migrated
+- New: receipt storage protection check with an Nginx rule suggestion when the folder is exposed
+- New: custom upload form title
+- New: server upload limit is shown next to the maximum file size
+- Improved: clearer setting labels and descriptions, quick links to all receipt emails
+- Old settings URL redirects to the new tab
 
 = v2.12.0 (2026-09-26) =
 - Plugin renamed to PeproDev Receipt Uploader for WooCommerce to follow WordPress.org trademark rules

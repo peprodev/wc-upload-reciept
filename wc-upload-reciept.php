@@ -7,7 +7,7 @@ Author URI: https://pepro.dev/
 Developer: AmirhpCom
 Developer URI: https://amirhp.com/
 Plugin URI: https://pepro.dev/receipt-upload
-Version: 2.12.0
+Version: 2.13.0
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -26,7 +26,7 @@ if (!defined("ABSPATH")) exit;
 
 if (!class_exists("peproDev_UploadReceiptWC")) {
   class peproDev_UploadReceiptWC {
-    public $version = "2.12.0";
+    public $version = "2.13.0";
     public $db_slug = "wcuploadrcp";
     public $url;
     public $title;
@@ -45,7 +45,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
     public function __construct() {
       $this->plugin_dir                       = plugin_dir_path(__FILE__);
       $this->assets_url                       = plugins_url("/assets/", __FILE__);
-      $this->url                              = admin_url("admin.php?page=wc-settings&tab=checkout&section=upload_receipt");
+      $this->url                              = admin_url("admin.php?page=wc-settings&tab=receipt_upload");
       $this->title                            = "PeproDev Receipt Uploader";
       $this->title_w                          = sprintf('%2$s ver. %1$s', $this->version, $this->title);
       $this->folder_name                      = sanitize_file_name(apply_filters("peprodev_uploadreceipt_folder_name", apply_filters_deprecated("pepro_upload_receipt_folder_name", array("receipt_upload"), "2.12.0", "peprodev_uploadreceipt_folder_name")));
@@ -92,8 +92,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
         add_filter("manage_edit-shop_order_columns", array($this, "column_header"));
         add_action("manage_shop_order_posts_custom_column", array($this, "column_content"), 20, 2);
       }
-      add_filter("woocommerce_get_sections_checkout", array($this, "add_wc_section"));
-      add_filter("woocommerce_get_settings_checkout", array($this, "add_wc_settings"), 10, 2);
+      add_filter("woocommerce_get_settings_pages", array($this, "add_settings_page"));
       add_filter("woocommerce_admin_settings_sanitize_option_peprobacsru_redirect_after_upload", "esc_url_raw");
       add_filter("woocommerce_valid_order_statuses_for_payment", array($this, "valid_order_statuses_for_payment"), 10, 2);
       add_action("admin_enqueue_scripts", array($this, "admin_enqueue_scripts"));
@@ -272,7 +271,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       ob_start();
       ?>
       <div class="peprodev_woocommerce_receipt_uploader shortcode_wrapper" id="upload_receipt">
-        <h2 class="woocommerce-order-details__title upload_receipt"><?php echo esc_html__("Upload receipt", "pepro-bacs-receipt-upload-for-woocommerce"); ?></h2>
+        <h2 class="woocommerce-order-details__title upload_receipt"><?php echo esc_html($this->get_form_title()); ?></h2>
         <?php if (!$is_email) echo wp_kses_post(do_shortcode($this->html_before)); ?>
         <table class="woocommerce-table woocommerce-table--upload-receipt upload_receipt">
           <tbody>
@@ -319,6 +318,10 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       </div>
       <?php
       return ob_get_clean();
+    }
+    public function get_form_title() {
+      $title = trim((string) get_option("peprobacsru_form_title", ""));
+      return "" !== $title ? $title : __("Upload receipt", "pepro-bacs-receipt-upload-for-woocommerce");
     }
     public function generate_secure_preview_src($id = 0, $order = null, $email = false) {
       if (empty($id) || !$order || !is_a($order, "WC_Order")) return $this->defaultImg;
@@ -417,7 +420,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       nocache_headers();
     }
     public function admin_menu() {
-      add_submenu_page("woocommerce", $this->title, __("Upload Receipt", "pepro-bacs-receipt-upload-for-woocommerce"), "manage_woocommerce", $this->url);
+      add_submenu_page("woocommerce", $this->title, __("Receipt Upload", "pepro-bacs-receipt-upload-for-woocommerce"), "manage_woocommerce", $this->url);
       $v230 = get_option("peprobacsru_allowed_gatewawys", null);
       if (!empty($v230)) {
         update_option("peprobacsru_allowed_gateways", $v230);
@@ -440,10 +443,6 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       }
       return $emails;
     }
-    public function add_wc_section($sections) {
-      $sections["upload_receipt"] = __("Upload Receipt", "pepro-bacs-receipt-upload-for-woocommerce");
-      return $sections;
-    }
     public function get_wc_gateways() {
       $gateways = array();
       foreach (WC()->payment_gateways->payment_gateways() as $gateway_id => $gateway) {
@@ -451,149 +450,27 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       }
       return $gateways;
     }
-    public function add_wc_settings($settings, $current_section) {
-      if ("upload_receipt" !== $current_section) return $settings;
-      $order_statuses = array("none" => __("Disabled (do nothing)", "pepro-bacs-receipt-upload-for-woocommerce"));
-      if (function_exists("wc_get_order_statuses")) {
-        $order_statuses = array_merge($order_statuses, wc_get_order_statuses());
+    public function add_settings_page($pages) {
+      require_once "{$this->plugin_dir}include/class-settings-page.php";
+      $pages[] = new peproDev_UploadReceipt_Settings($this);
+      return $pages;
+    }
+    public function get_folder_name() {
+      return $this->folder_name;
+    }
+    public function get_protection_status($force = false) {
+      $status = get_transient("peprobacsru_protection_status");
+      if (!$force && false !== $status) return $status;
+      $this->protect_receipt_dir();
+      $uploads  = wp_get_upload_dir();
+      $response = wp_remote_get($uploads["baseurl"] . "/" . $this->folder_name . "/protection-check.txt", array("timeout" => 10, "redirection" => 0));
+      if (is_wp_error($response)) {
+        $status = "unknown";
+      } else {
+        $status = 200 === (int) wp_remote_retrieve_response_code($response) ? "exposed" : "protected";
       }
-      return array(
-        array(
-          "type"  => "title",
-          "id"    => "upload_receipt_settings_section",
-          "title" => "",
-          "desc"  => "<h3>" . esc_html__("PeproDev Receipt Uploader for WooCommerce", "pepro-bacs-receipt-upload-for-woocommerce") . "</h3>",
-        ),
-        array(
-          "title"             => __("Payment methods", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip"          => __("Select Payment methods you wish to activate receipt uploading feature", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "id"                => "peprobacsru_allowed_gateways",
-          "default"           => "bacs",
-          "type"              => "multiselect",
-          "class"             => "wc-enhanced-select",
-          "css"               => "min-width: 400px;",
-          "options"           => $this->get_wc_gateways(),
-          "custom_attributes" => array("multiple" => "multiple"),
-        ),
-        array(
-          "type"     => "multiselect",
-          "class"    => "wc-enhanced-select",
-          "id"       => "peprobacsru_show_on_statuses",
-          "title"    => __("Show on Statuses", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip" => __("Select Statues you wish to show Upload Receipt form", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"  => $this->get_default_show_on_statuses(),
-          "options"  => $order_statuses,
-        ),
-        array(
-          "type"              => "textarea",
-          "id"                => "peprobacsru_allowed_file_types",
-          "title"             => __("Allowed File MIME-Types", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip"          => __("Enter file MIME-Types per Each Line, e.g. add application/pdf to support uploading PDF files.", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc"              => "<a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types' target='_blank'>" . esc_html__("Learn more", "pepro-bacs-receipt-upload-for-woocommerce") . "</a>",
-          "default"           => "image/jpeg" . PHP_EOL . "image/png" . PHP_EOL . "application/pdf",
-          "custom_attributes" => array("dir" => "ltr", "lang" => "en_US", "rows" => "5"),
-        ),
-        array(
-          "type"              => "number",
-          "id"                => "peprobacsru_allowed_file_size",
-          "title"             => __("Maximum file size (MB)", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip"          => __("Maximum allowed uploading size in Megabytes (MB)", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"           => "4",
-          "custom_attributes" => array("dir" => "ltr", "lang" => "en_US", "min" => "1", "step" => "1"),
-        ),
-        array(
-          "type"              => "text",
-          "id"                => "peprobacsru_redirect_after_upload",
-          "title"             => __("Redirect After Upload", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip"          => __("Redirect to given URL after Successful Upload, leave empty to disable", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"           => "",
-          "custom_attributes" => array("dir" => "ltr", "lang" => "en_US", "type" => "url"),
-        ),
-        array("type" => "sectionend", "id" => "upload_receipt_1"),
-        array(
-          "type"  => "title",
-          "id"    => "peprobacsru_heading_1",
-          "title" => __("Auto-Change Order Status", "pepro-bacs-receipt-upload-for-woocommerce"),
-        ),
-        array(
-          "type"     => "select",
-          "id"       => "peprobacsru_auto_change_status",
-          "title"    => __("When Order Placed", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip" => __("Auto-Change Order Status After Order Placed (this will overwrite default WooCommerce behavior)", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"  => "none",
-          "options"  => $order_statuses,
-        ),
-        array(
-          "type"     => "select",
-          "id"       => "peprobacsru_status_on_receipt_awaiting_upload",
-          "title"    => __("On Awaiting Receipt Upload", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip" => __("Change Order Status when Order Awaits for Receipt Upload by Customer", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"  => "wc-receipt-upload",
-          "options"  => $order_statuses,
-        ),
-        array(
-          "type"     => "select",
-          "id"       => "peprobacsru_status_on_receipt_awaiting_approval",
-          "title"    => __("On Awaiting Receipt Approval", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip" => __("Change Order Status when Receipt is Uploaded and Pending Approval by Admin", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"  => "wc-receipt-approval",
-          "options"  => $order_statuses,
-        ),
-        array(
-          "type"     => "select",
-          "id"       => "peprobacsru_status_on_receipt_rejected",
-          "title"    => __("On Receipt Rejected", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip" => __("Change Order Status When Admin Rejected Receipt and Did not Approve it", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"  => "wc-receipt-rejected",
-          "options"  => $order_statuses,
-        ),
-        array(
-          "type"     => "select",
-          "id"       => "peprobacsru_status_on_receipt_approved",
-          "title"    => __("On Receipt Approved", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip" => __("Change Order Status When Admin Approved Receipt", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"  => "none",
-          "options"  => $order_statuses,
-        ),
-        array(
-          "type"              => "textarea",
-          "id"                => "peprobacsru_html_before_form",
-          "title"             => __("Content Before Form (HTML)", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip"          => __("Enter content to be shown Before Form (Accepts HTML and Shortcodes)", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"           => "",
-          "custom_attributes" => array("dir" => "ltr", "lang" => "en_US", "rows" => "5"),
-          "css"               => "width: 100%; min-height: 250px; font-family: Monospace;",
-        ),
-        array(
-          "type"              => "textarea",
-          "id"                => "peprobacsru_html_after_form",
-          "title"             => __("Content After Form (HTML)", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc_tip"          => __("Enter content to be shown After Form (Accepts HTML and Shortcodes)", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "default"           => "",
-          "custom_attributes" => array("dir" => "ltr", "lang" => "en_US", "rows" => "5"),
-          "css"               => "width: 100%; min-height: 250px; font-family: Monospace;",
-        ),
-        array("type" => "sectionend", "id" => "upload_receipt_3"),
-        array(
-          "type"  => "title",
-          "id"    => "peprobacsru_heading_3",
-          "title" => __("Miscellaneous", "pepro-bacs-receipt-upload-for-woocommerce"),
-          "desc"  => "<h4>" . esc_html__("Shortcodes", "pepro-bacs-receipt-upload-for-woocommerce") . "</h4>
-            <table>
-              <tr><td><code>[receipt-preview order_id=15]</code></td><td>" . esc_html__("Show Receipt Preview for Order ID #15", "pepro-bacs-receipt-upload-for-woocommerce") . "</td></tr>
-              <tr><td><code>[receipt-form order_id=15]</code></td><td>" . esc_html__("Show Upload Receipt Form for Order ID #15", "pepro-bacs-receipt-upload-for-woocommerce") . "</td></tr>
-            </table>
-            <hr>
-            <h4>" . esc_html__("Notification", "pepro-bacs-receipt-upload-for-woocommerce") . "</h4>" .
-            sprintf(
-              // translators: 1: WooCommerce emails settings link, 2: customizing guide link
-              esc_html__('You can manage receipt emails %1$s, if you need to customize emails see %2$s.', "pepro-bacs-receipt-upload-for-woocommerce"),
-              "<a href='" . esc_url(admin_url("admin.php?page=wc-settings&tab=email")) . "' target='_blank'>" . esc_html_x("here", "link", "pepro-bacs-receipt-upload-for-woocommerce") . "</a>",
-              "<a href='https://woocommerce.com/posts/how-to-customize-emails-in-woocommerce/' target='_blank'>" . esc_html_x("this guide", "link", "pepro-bacs-receipt-upload-for-woocommerce") . "</a>"
-            ),
-        ),
-        array("type" => "sectionend", "id" => "upload_receipt_4"),
-      );
+      set_transient("peprobacsru_protection_status", $status, HOUR_IN_SECONDS);
+      return $status;
     }
     public function admin_enqueue_scripts($hook) {
       $screen = function_exists("get_current_screen") ? get_current_screen() : null;
@@ -988,12 +865,25 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       if (!$filesystem->exists(trailingslashit($path) . "index.php")) {
         $filesystem->put_contents(trailingslashit($path) . "index.php", "<?php\n// Silence is golden.\n", 0644);
       }
+      if (!$filesystem->exists(trailingslashit($path) . "protection-check.txt")) {
+        $filesystem->put_contents(trailingslashit($path) . "protection-check.txt", "If you can read this, receipt files are publicly accessible.\n", 0644);
+      }
       return true;
     }
     public function admin_init() {
       if (get_option("peprobacsru_version") !== $this->version) {
         $this->protect_receipt_dir();
+        $types = get_option("peprobacsru_allowed_file_types", null);
+        if (is_string($types)) {
+          update_option("peprobacsru_allowed_file_types", array_values(array_intersect($this->_allowed_file_types_array(), $this->get_safe_mimes())));
+        }
+        delete_transient("peprobacsru_protection_status");
         update_option("peprobacsru_version", $this->version);
+      }
+      // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+      if (isset($_GET["page"], $_GET["tab"], $_GET["section"]) && "wc-settings" === $_GET["page"] && "checkout" === $_GET["tab"] && "upload_receipt" === $_GET["section"]) {
+        wp_safe_redirect($this->url);
+        exit;
       }
     }
   }

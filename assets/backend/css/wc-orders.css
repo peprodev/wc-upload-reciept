@@ -149,3 +149,48 @@
   text-align: end;
   display: block;
 }
+
+.peprodev-receipt-help {
+  padding: 0 !important;
+}
+
+.peprodev-receipt-card {
+  background: #fff;
+  border: 1px solid #dcdcde;
+  border-radius: 8px;
+  padding: 4px 20px 12px;
+  margin: 0 0 16px;
+  max-width: 900px;
+}
+
+.peprodev-receipt-card pre {
+  background: #f6f7f7;
+  padding: 10px;
+  overflow: auto;
+}
+
+.peprodev-receipt-card ul {
+  columns: 2;
+}
+
+.peprodev-receipt-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.peprodev-receipt-badge.ok {
+  background: #edfaef;
+  color: #00a32a;
+}
+
+.peprodev-receipt-badge.error {
+  background: #fcf0f1;
+  color: #d63638;
+}
+
+.peprodev-receipt-badge.warn {
+  background: #fcf9e8;
+  color: #996800;
+}
