@@ -7,7 +7,7 @@ Author URI: https://pepro.dev/
 Developer: AmirhpCom
 Developer URI: https://amirhp.com/
 Plugin URI: https://pepro.dev/receipt-upload
-Version: 2.13.0
+Version: 2.14.0
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -26,7 +26,7 @@ if (!defined("ABSPATH")) exit;
 
 if (!class_exists("peproDev_UploadReceiptWC")) {
   class peproDev_UploadReceiptWC {
-    public $version = "2.13.0";
+    public $version = "2.14.0";
     public $db_slug = "wcuploadrcp";
     public $url;
     public $title;
