@@ -1,7 +1,7 @@
 /*
- * @Author: Amirhossein Hosseinpour <https://amirhp.com>
+ * @Author: AmirhpCom <https://amirhp.com>
  * @Date Created: 2022/08/15 21:03:32
- * @Last modified by: amirhp-com <its@amirhp.com>
+ * @Last modified by: AmirhpCom <its@amirhp.com>
  * @Last modified time: 2023/05/07 12:10:28
  */
 
@@ -14,8 +14,9 @@
     $(document.body).append($("<toast>"));
     $(document).on("change", "#receipt-file", function (e) {
       e.preventDefault();
-      const size = (this.files[0].size / 1024 / 1024).toFixed(2);
-      if (size > _upload_receipt.max_size) {
+      if (!this.files || !this.files[0]) return;
+      const size = this.files[0].size / 1024 / 1024;
+      if (size > parseFloat(_upload_receipt.max_size)) {
         show_toast(_upload_receipt.max_alert.replace("##", _upload_receipt.max_size), $error_color);
         $("#receipt-file").val("");
         $(document).trigger("peprodev_receipt_uploader_ajax_prevented");
@@ -36,7 +37,7 @@
       form_data.append("order_key", _upload_receipt.order_key);
       form_data.append("nonce", $("input[name=uniqnonce]").val());
       $("#uploadreceiptfileimage input, #uploadreceiptfileimage button, #uploadreceiptfileimage").prop("disabled", true);
-      $el = show_toast(_upload_receipt.loading, $info_color, 100000000000);
+      show_toast(_upload_receipt.loading, $info_color, 100000000000);
       if (_upload_receipt_ajax != null) { _upload_receipt_ajax.abort(); }
       _upload_receipt_ajax = $.ajax({
         url: _upload_receipt.ajax_url,
@@ -57,9 +58,9 @@
             handle_err(response);
           }
         },
-        error: function (response) {
+        error: function (xhr) {
           $(document).trigger("peprodev_receipt_uploader_ajax_failed");
-          show_toast(_upload_receipt.unknown_error, $error_color);
+          show_toast(xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.msg ? xhr.responseJSON.data.msg : _upload_receipt.unknown_error, $error_color);
           $("#receipt-file").val("");
         },
         complete: function () {
@@ -72,10 +73,7 @@
             if (evt.lengthComputable) {
               var percentComplete = evt.loaded / evt.total;
               percentComplete = parseInt(percentComplete * 100);
-              $("toast").html(_upload_receipt.precent.replace("##", percentComplete));
-              if (percentComplete === 100) {
-                // $("toast").html(_upload_receipt.done);
-              }
+              $("toast").text(_upload_receipt.precent.replace("##", percentComplete));
             }
           }, false);
           return xhr;
@@ -85,7 +83,7 @@
 
     function handle_success(e) {
       if ($("img.receipt-preview").length === 0) {
-        $("td.receipt-img-preview").prepend(`<img src="" title="" class="receipt-preview" alt="reciept-img">`);
+        $("td.receipt-img-preview").prepend($("<img>", { "class": "receipt-preview", alt: "" }));
       }
       $(".receipt-img-preview").parents("tr").find("th,td").show();
       $("img.receipt-preview")
@@ -98,13 +96,13 @@
         .removeClass("pending approved rejected")
         .addClass(e.data.status);
       $(".woocommerce-table--upload-receipt tr.date-uploaded").removeClass("hide");
-      $("td.receipt-upload-date").html(`<bdi dir="ltr">${e.data.date}</bdi>`);
+      $("td.receipt-upload-date").empty().append($("<bdi>", { dir: "ltr" }).text(e.data.date));
       $(".receipt-img-upload").parents("tr").first().remove();
       $(".receipt-admin-note").parents("tr").first().remove();
     }
 
     function handle_err(e) {
-      show_toast(e.data.msg, $error_color);
+      show_toast(e && e.data && e.data.msg ? e.data.msg : _upload_receipt.unknown_error, $error_color);
       $("#receipt-file").val("");
     }
 
@@ -115,7 +113,7 @@
         $("toast").removeClass("active");
       }
       setTimeout(function () {
-        $("toast").css("--toast-bg", bg).html(data).stop().addClass("active").delay(delay).queue(function () {
+        $("toast").css("--toast-bg", bg).text(data).stop().addClass("active").delay(delay).queue(function () {
           $(this).removeClass("active").dequeue().off("click tap");
         }).on("click tap", function (e) {
           e.preventDefault();
@@ -124,7 +122,7 @@
       }, 200);
     }
     function hide_toast() {
-      $("toast").stop().removeClass("active").html("");
+      $("toast").stop().removeClass("active").text("");
     }
     function scroll_element(element, offset = 90) {
       $("html, body").animate(

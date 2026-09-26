@@ -2,8 +2,8 @@
 Contributors: peprodev, amirhpcom, blackswanlab
 Donate link: https://pepro.dev/donate
 Tags: WooCommerce, Upload Receipt, eCommerce solution
-Version: 2.10.0
-Stable tag: 2.10.0
+Version: 2.11.0
+Stable tag: 2.11.0
 Requires PHP: 5.6
 Tested up to: 6.7
 WC tested up to: 9.7
@@ -100,6 +100,21 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - HPOS Full Compatibility
 
 == Changelog ==
+
+= v2.11.0 (2026-09-26) =
+- Security: receipt form and preview shortcodes only render for the order owner, a guest with a valid order key, or shop managers
+- Security: email receipt preview no longer relies on a shortcode that could be abused from post content
+- Security: all output is escaped, all input is sanitized and unslashed
+- Security: saving receipt data on the order screen now requires order management capability and validates the status value
+- Security: media library receipt filter is limited to the admin media screen
+- Security: custom order statuses are no longer registered as public
+- Fixed: when order placed status was set to Disabled, the thank-you page changed order status to Pending payment
+- Fixed: setting a receipt back to Awaiting Upload sent a wrong receipt uploaded email
+- Fixed: undefined variables notice when saving admin note
+- Fixed: uploaded date and admin note line breaks
+- Improved: emails now share one base class, support {order_number} and {order_date} placeholders and admin emails are marked as sent to admin
+- Improved: previously uploaded receipts list works with HPOS
+- Improved: assets are versioned and loaded only where needed
 
 = v2.10.0 (2026-09-26) =
 - Security: receipt previews are now served by signed, unforgeable links that are checked against the order the receipt belongs to, reported by Shivamani Vastrala

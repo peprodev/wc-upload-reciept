@@ -1,5 +1,5 @@
 /**
- * @Last modified by:   amirhp-com
+ * @Last modified by: AmirhpCom
  * @Last modified time: 2022/08/13 15:51:46
  */
 
@@ -96,4 +96,56 @@
 
 #tiptip_content, .chart-tooltip, .wc_error_tip {
 	text-align: start;
+}
+
+.receipt-preview {
+  width: 64px;
+  height: auto;
+  border-radius: 2px;
+}
+
+.receipt-preview.approved {
+  box-shadow: 0 0 0 3px green;
+}
+
+.receipt-preview.pending {
+  box-shadow: 0 0 0 3px orange;
+}
+
+.receipt-preview.rejected {
+  box-shadow: 0 0 0 3px red;
+}
+
+.receipt-awaiting-upload {
+  box-shadow: 0 0 0 3px #009fff;
+  text-align: center;
+  padding: 0.5rem;
+  border-radius: 2px;
+}
+
+#receipt_upload-receipt-upload .receipt-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+#change_receipt_attachment_id {
+  width: 100%;
+  min-height: 90px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+#receipt_upload-receipt-upload .widebutton .dashicons,
+#receipt_upload-receipt-upload .prev-uploaded-item .dashicons {
+  margin: 4px;
+}
+
+#receipt_upload-receipt-upload .prev-uploaded-item .button {
+  margin-top: 0.5rem;
+}
+
+#receipt_upload-receipt-upload .receipt-settings-link {
+  text-align: end;
+  display: block;
 }
