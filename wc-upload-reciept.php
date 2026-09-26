@@ -9,8 +9,8 @@ Developer: amirhp.com
 Developer URI: https://amirhp.com
 Author URI: https://pepro.dev/
 Plugin URI: https://pepro.dev/receipt-upload
-Version: 2.8.0
-Stable tag: 2.8.0
+Version: 2.9.0
+Stable tag: 2.9.0
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 5.6
@@ -33,7 +33,7 @@ defined("ABSPATH") or die("<h2>Unauthorized Access!</h2><hr><small>PeproDev WooC
 if (!class_exists("peproDev_UploadReceiptWC")) {
   class peproDev_UploadReceiptWC {
     public $td = "receipt-upload";
-    public $version = "2.8.0";
+    public $version = "2.9.0";
     public $db_slug = "wcuploadrcp";
     public $url;
     public $title;
@@ -325,6 +325,8 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       $order_id = (int) sanitize_text_field($order_id);
       $order = wc_get_order($order_id);
       if (!$order) return sprintf(__("Wrong ORDER_ID, Order #%s not found!", $this->td), $order_id);
+      $order_key = $this->get_request_order_key();
+      if (!$this->can_access_order($order, $order_key)) return "";
       ob_start();
       if ($this->is_payment_method_allowed($order->get_payment_method())) {
         ?>
@@ -341,6 +343,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
           wp_localize_script("upload-receipt.js", "_upload_receipt", array(
             "ajax_url"      => admin_url("admin-ajax.php"),
             "order_id"      => $order->get_id(),
+            "order_key"     => $order_key,
             "max_size"      => $this->_allowed_file_size(),
             // translators: ## is file size in MB
             "max_alert"     => _x("Error! File size should be less than ## MB", "js-translate", $this->td),
@@ -376,7 +379,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
                 <tr>
                   <th scope="row"><?= __("Upload Receipt: ", $this->td); ?></th>
                   <td class="receipt-img-upload">
-                    <form id="uploadreceiptfileimage" enctype="multipart/form-data"><?php wp_nonce_field($this->db_slug, 'uniqnonce'); ?>
+                    <form id="uploadreceiptfileimage" enctype="multipart/form-data"><?php wp_nonce_field("{$this->db_slug}_upload_{$order->get_id()}", 'uniqnonce'); ?>
                       <div style="display: inline-block;">
                         <input type="file" id="receipt-file" name="upload" autocomplete="off" required accept="<?= implode(",", $this->_allowed_file_types_array()); ?>" style="width: auto;" />
                         <button class="start-upload button" type="button"><?= __("Upload Receipt", $this->td); ?></button>
@@ -770,6 +773,17 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       $allowed = in_array($file_mime, $whitelisted_mimes);
       return apply_filters("pepro_upload_receipt_allowed_file_mimes", $allowed);
     }
+    public function get_safe_mimes() {
+      return apply_filters("peprodev_uploadreceipt_safe_mimes", array("image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/avif", "image/heic", "application/pdf"));
+    }
+    public function get_allowed_upload_mimes() {
+      $allowed = array_intersect($this->_allowed_file_types_array(), $this->get_safe_mimes());
+      $mimes   = array();
+      foreach (wp_get_mime_types() as $ext => $mime) {
+        if (in_array($mime, $allowed, true)) $mimes[$ext] = $mime;
+      }
+      return $mimes;
+    }
     public function _allowed_file_types_array() {
       $mimes = get_option("peprobacsru_allowed_file_types", "image/jpeg" . PHP_EOL . "image/png" . PHP_EOL . "image/bmp");
       return array_map("trim", explode("\n", $mimes));
@@ -973,11 +987,7 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
       $order = wc_get_order( $order );
       if (!$order) { return; }
       $order_id = $order->get_id();
-      $array    = (array) get_option("peprobacsru_show_on_statuses");
-      $array    = array_map(function ($i) {
-        return str_replace("wc-", "", $i);
-      }, $array);
-      if ($order->has_status($array)) {
+      if ($order->has_status($this->get_show_on_statuses())) {
         echo do_shortcode("[receipt-form order_id=$order_id]");
       }
     }
@@ -1052,10 +1062,40 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
         return sprintf(_x("%s — Version %s", "footer-copyright", $this->td), $this->title, $this->version);
       }, 1100);
     }
+    public function get_request_order_key() {
+      return isset($_GET["key"]) ? wc_clean(wp_unslash($_GET["key"])) : "";
+    }
+    public function can_access_order($order, $order_key = "") {
+      if (!$order || !is_a($order, "WC_Order")) return false;
+      if (current_user_can("manage_woocommerce") || current_user_can("edit_shop_orders")) return true;
+      $customer_id = (int) $order->get_customer_id();
+      if ($customer_id > 0) return is_user_logged_in() && get_current_user_id() === $customer_id;
+      return !empty($order_key) && $order->key_is_valid($order_key);
+    }
+    public function get_show_on_statuses() {
+      $statuses = get_option("peprobacsru_show_on_statuses", array("wc-pending", "wc-processing", "wc-on-hold", "wc-receipt-upload", "wc-receipt-approval", "wc-receipt-rejected"));
+      return array_map(function ($i) { return str_replace("wc-", "", $i); }, (array) $statuses);
+    }
+    public function can_upload_receipt($order) {
+      if (!$this->is_payment_method_allowed($order->get_payment_method())) return false;
+      $status = $order->get_meta("receipt_upload_status", true);
+      if (in_array($status, array("approved", "pending"), true)) return false;
+      return $order->has_status($this->get_show_on_statuses());
+    }
     public function handel_ajax_req() {
-      if (wp_doing_ajax() && $_POST['action'] == "upload-payment-receipt") {
-        if (!wp_verify_nonce($_POST["nonce"], $this->db_slug)) {
-          wp_send_json_error(array("msg" => __("Unauthorized Access!", $this->td)));
+      if (wp_doing_ajax()) {
+        $order_id  = isset($_POST["order"]) ? absint($_POST["order"]) : 0;
+        $order_key = isset($_POST["order_key"]) ? wc_clean(wp_unslash($_POST["order_key"])) : "";
+        $nonce     = isset($_POST["nonce"]) ? sanitize_text_field(wp_unslash($_POST["nonce"])) : "";
+        if (!$order_id || !wp_verify_nonce($nonce, "{$this->db_slug}_upload_{$order_id}")) {
+          wp_send_json_error(array("msg" => __("Unauthorized Access!", $this->td)), 403);
+        }
+        $order = wc_get_order($order_id);
+        if (!$order || !$this->can_access_order($order, $order_key)) {
+          wp_send_json_error(array("msg" => __("Unauthorized Access!", $this->td)), 403);
+        }
+        if (!$this->can_upload_receipt($order)) {
+          wp_send_json_error(array("msg" => __("Uploading receipt is not allowed for this order.", $this->td)), 403);
         }
 
         // These files need to be included as dependencies when on the front end.
@@ -1065,19 +1105,22 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
 
         // Check if there's a valid non-zero-sized file
         if (isset($_FILES['file']['size']) && $_FILES['file']['size'] > 0) {
-          if ($this->_allowed_file_types(mime_content_type($_FILES['file']["tmp_name"])) && $_FILES['file']['size'] <= $this->_allowed_file_size() * 1024 * 1024) {
-            $postOrder = sanitize_text_field($_POST["order"]);
-            $order = wc_get_order($postOrder);
-            if (!$order) wp_send_json_error(["msg"=>__("Order is not valid",$this->td)]);
+          $tmp_name  = isset($_FILES['file']['tmp_name']) ? $_FILES['file']['tmp_name'] : "";
+          $file_name = isset($_FILES['file']['name']) ? sanitize_file_name(wp_unslash($_FILES['file']['name'])) : "";
+          $mimes     = $this->get_allowed_upload_mimes();
+          $filetype  = wp_check_filetype_and_ext($tmp_name, $file_name, $mimes);
+          $real_mime = !empty($filetype['type']) ? $filetype['type'] : "";
+          if ($real_mime && is_uploaded_file($tmp_name) && $this->_allowed_file_types($real_mime) && $_FILES['file']['size'] <= $this->_allowed_file_size() * 1024 * 1024) {
+            $postOrder = $order->get_id();
             add_filter("upload_dir", array($this, "change_receipt_upload_dir"));
-            $attachment_id = media_handle_upload('file', $postOrder);
+            $attachment_id = media_handle_upload('file', $postOrder, array(), array("test_form" => false, "mimes" => $mimes));
             remove_filter("upload_dir", array($this, "change_receipt_upload_dir"));
             $datetime = current_time("Y-m-d H:i:s");
             if (!is_wp_error($attachment_id) && is_numeric($attachment_id)) {
               $order->update_meta_data("receipt_uploaded_attachment_id", $attachment_id);
               $order->update_meta_data("receipt_upload_date_uploaded", $datetime);
               $order->update_meta_data("receipt_upload_status", "pending");
-              $status = $this->get_meta("receipt_upload_status", $postOrder);
+              $status = "pending";
               $status_text = $this->get_status($status);
               if ("none" != $this->status_receipt_awaiting_approval) {
                 $order->set_status($this->status_receipt_awaiting_approval, "<strong>Order Status Changed by PeproDev Upload Receipt</strong><br>");

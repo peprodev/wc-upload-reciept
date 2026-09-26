@@ -2,8 +2,8 @@
 Contributors: peprodev, amirhpcom, blackswanlab
 Donate link: https://pepro.dev/donate
 Tags: WooCommerce, Upload Receipt, eCommerce solution
-Version: 2.8.0
-Stable tag: 2.8.0
+Version: 2.9.0
+Stable tag: 2.9.0
 Requires PHP: 5.6
 Tested up to: 6.7
 WC tested up to: 9.7
@@ -100,6 +100,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - HPOS Full Compatibility
 
 == Changelog ==
+
+= v2.9.0 (2026-09-26) =
+- Security: receipt upload now verifies order ownership (customer account or order key) instead of trusting a public nonce, reported by Lyris Vale
+- Security: upload nonce is now bound to the order
+- Security: uploads are blocked for approved or pending receipts and for order statuses not allowed in settings
+- Security: uploaded file type is validated by real content and extension against a safe list
+- Fixed: wrong receipt status returned after upload
 
 = v2.8.0 2025-03-31 | 1404-01-11 =
 - Fixed: ensure receipt attachment meta is saved before email notification

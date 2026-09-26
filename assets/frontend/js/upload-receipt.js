@@ -33,6 +33,7 @@
       form_data.append("file", file_data);
       form_data.append("action", "upload-payment-receipt");
       form_data.append("order", _upload_receipt.order_id);
+      form_data.append("order_key", _upload_receipt.order_key);
       form_data.append("nonce", $("input[name=uniqnonce]").val());
       $("#uploadreceiptfileimage input, #uploadreceiptfileimage button, #uploadreceiptfileimage").prop("disabled", true);
       $el = show_toast(_upload_receipt.loading, $info_color, 100000000000);
