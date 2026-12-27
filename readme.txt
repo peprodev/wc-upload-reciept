@@ -5,7 +5,7 @@ Tags: woocommerce, receipt, bank transfer, bacs, payment receipt
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.15.0
+Stable tag: 2.15.1
 WC requires at least: 7.0
 WC tested up to: 11.1
 License: GPLv2 or later
@@ -85,10 +85,17 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Upgrade Notice ==
 
+= 2.15.1 =
+Fixes the order status going back to its old value after a receipt is approved or rejected.
+
 = 2.15.0 =
 Security release. Fixes an unauthenticated receipt upload issue and a receipt image disclosure issue. Please update immediately. Settings moved to WooCommerce > Settings > Receipt Upload.
 
 == Changelog ==
+
+= v2.15.1 (2026-12-28) =
+- Fixed: the order status set by approving or rejecting a receipt was reverted when the order was updated, thanks to Alan Rodriguez (report) and Younes Pouryousef (fix)
+- Improved: if you also pick another order status in the same update, only your choice is applied
 
 = v2.15.0 (2026-09-26) =
 - Fixed: receipt status showed as Unknown Status on the first thank-you page view with block themes

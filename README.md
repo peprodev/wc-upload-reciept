@@ -2,7 +2,7 @@
 
 Let customers upload a payment receipt (image or PDF) for any payment method, and approve or reject it from the WooCommerce order screen.
 
-[WordPress.org](https://wordpress.org/plugins/pepro-bacs-receipt-upload-for-woocommerce/) · Current version: **2.15.0** · Requires WordPress 6.0+, WooCommerce 7.0+, PHP 7.4+ · Tested up to WordPress 7.1, WooCommerce 11.1, PHP 8.5
+[WordPress.org](https://wordpress.org/plugins/pepro-bacs-receipt-upload-for-woocommerce/) · Current version: **2.15.1** · Requires WordPress 6.0+, WooCommerce 7.0+, PHP 7.4+ · Tested up to WordPress 7.1, WooCommerce 11.1, PHP 8.5
 
 ## Features
 
@@ -45,6 +45,10 @@ WooCommerce → Settings → **Receipt Upload** (General, Order Status Automatio
 **jQuery events** on `document`: `peprodev_receipt_uploader_ajax_prevented`, `peprodev_receipt_uploader_ajax_success`, `peprodev_receipt_uploader_ajax_failed`, `peprodev_receipt_uploader_ajax_completed`
 
 ## Changelog
+
+### 2.15.1 (2026-12-28)
+- Fixed: the order status set by approving or rejecting a receipt was reverted when the order was updated, thanks to Alan Rodriguez (report) and Younes Pouryousef (fix)
+- Improved: if you also pick another order status in the same update, only your choice is applied
 
 ### 2.15.0 (2026-09-26)
 - Fixed: receipt status showed as Unknown Status on the first thank-you page view with block themes
