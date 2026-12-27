@@ -653,7 +653,16 @@ if (!class_exists("peproDev_UploadReceiptWC")) {
           "pending"  => $this->status_receipt_awaiting_approval,
         );
         if (!empty($map[$new]) && "none" !== $map[$new]) {
-          $order->set_status($map[$new], $note, true);
+          // WooCommerce saves the status dropdown again at priority 40.
+          // Only sync an unchanged dropdown; an explicit admin choice takes precedence.
+          $current = $order->get_status("edit");
+          $posted_status = isset($_POST["order_status"]) ? sanitize_key(wp_unslash($_POST["order_status"])) : null;
+          if (null === $posted_status || $current === $posted_status || "wc-" . $current === $posted_status) {
+            $order->set_status($map[$new], $note, true);
+            if (null !== $posted_status) {
+              $_POST["order_status"] = "wc-" . $order->get_status("edit");
+            }
+          }
         }
       }
       $order->save();
